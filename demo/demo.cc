@@ -38,8 +38,6 @@
 
 #include "Palette.h"
 #include "Drawing.hh"
-#include "Point.hh"
-#include "Line.hh"
 #include "DemoEventHandler.hh"
 
 // Used by error handlers to break the main loop.

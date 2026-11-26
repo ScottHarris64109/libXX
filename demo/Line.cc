@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <errno.h>
 
-#include "Point.hh"
+#include <XX/Point.hh>
 #include "Line.hh"
 
 //== Constructors =============================================================
@@ -45,7 +45,7 @@ Line::Line( ) {
  *  Create a Line with known endpoints.
  */
 
-Line::Line( Point &from, Point &to ) {
+Line::Line( XX::Point &from, XX::Point &to ) {
    point_[0] = from; 
    point_[1] = to;
 }
@@ -56,7 +56,7 @@ Line::Line( Point &from, Point &to ) {
  *  Replace both endpoints.
  */
 
-Line Line::operator=( const Point *p ) {
+Line Line::operator=( const XX::Point *p ) {
    point_[0] = p[0]; 
    point_[1] = p[1];
    return *this;
@@ -66,7 +66,7 @@ Line Line::operator=( const Point *p ) {
  *  Replace one endpoint.
  */
 
-Line Line::setPoint( int which, const Point &p ) {
+Line Line::setPoint( int which, const XX::Point &p ) {
    if ((which < 0) || (which >1))
    {
       throw std::range_error( "Point number must be 0 or 1." );
@@ -99,17 +99,13 @@ std::istream &operator>>( std::istream& in, Line &object ) {
  *  Write a Line object to an ostream as "((1,1),(2,3))".
  *
  * @param out the ostream to write to.
- * @param object the Line object to write.
+ * @param line the Line object to write.
  * @return the ostream.
- * @throws Exception if problem.
  */
 
-std::ostream &operator<<( std::ostream& out, const Line &object ) {
+std::ostream &operator<<( std::ostream& out, const Line &line ) {
 
-   out << "(("  << object.point(0).x()
-       << ","   << object.point(0).y()
-       << "),(" << object.point(1).x()
-       << ","   << object.point(1).y() << "))";
+   out << "(" << line.point(0) << "," << line.point(1) << ")";
 
    return out;
 }

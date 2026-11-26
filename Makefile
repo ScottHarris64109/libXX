@@ -11,11 +11,11 @@ HTMLDIR=$(DOCDIR)/libXX
 DOCUMENT=doc/html/index.html
 
 HEADERS= Display.hh Screen.hh Drawable.hh Window.hh PixMap.hh \
-   Color.hh Font.hh 
+   Color.hh Font.hh Point.hh
 MODULES= Display.cc Screen.cc Drawable.cc Window.cc PixMap.cc \
-   Color.cc Font.cc
+   Color.cc Font.cc Point.cc
 OBJECTS= Display.o  Screen.o  Drawable.o  Window.o  PixMap.o  \
-   Color.o  Font.o  
+   Color.o  Font.o  Point.o
 
 $(LIBRARY): $(LIBRARY)( $(OBJECTS) )
 

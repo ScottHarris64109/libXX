@@ -9,12 +9,12 @@
 #define LINE_HH_
 
 #include <iostream>
-#include "Point.hh"
+#include <XX/Point.hh>
 
 class Line {
 
 private:
-   Point point_[2];
+   XX::Point point_[2];
 
 protected:
 
@@ -24,7 +24,7 @@ public:
    virtual ~Line();
 
    Line();
-   Line( Point&, Point& );
+   Line( XX::Point&, XX::Point& );
 
    //== Comparisons ============================================================
 
@@ -39,13 +39,13 @@ public:
 
    //== Accessors ==============================================================
 
-   inline const Point &point( int which ) const { 
+   inline const XX::Point &point( int which ) const { 
       return this->point_[ which ]; 
    };
 
-   Line operator=( const Point * );
+   Line operator=( const XX::Point * );
 
-   Line setPoint( int which, const Point & );
+   Line setPoint( int which, const XX::Point & );
 };
 
 // Stream input operator.

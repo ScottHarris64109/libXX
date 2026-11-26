@@ -9,8 +9,8 @@
 #include <errno.h>
 
 #include <XX/Window.hh>
+#include <XX/Point.hh>
 
-#include "Point.hh"
 #include "Line.hh"
 #include "Palette.h"
 #include "Drawing.hh"
@@ -37,7 +37,7 @@ void Drawing::setPalette( Palette *palette ) {
 //== Operations ================================================================
 
 void Drawing::startLine( int x, int y ) {
-   this->traceLine.setPoint( 1, Point(x,y) );
+   this->traceLine.setPoint( 1, XX::Point(x,y) );
    this->traceLine.setPoint( 0, this->traceLine.point(1) );
    this->lineStarted = true;
    this->traced = false;
@@ -45,7 +45,7 @@ void Drawing::startLine( int x, int y ) {
 
 void Drawing::traceLineTo( int x, int y ) {
    this->untraceLine();
-   this->traceLine.setPoint( 1, Point(x,y) );
+   this->traceLine.setPoint( 1, XX::Point(x,y) );
    this->window->traceLine( this->palette()->color[this->color],
          this->traceLine.point(0).x(), this->traceLine.point(0).y(), 
          this->traceLine.point(1).x(), this->traceLine.point(1).y() );
@@ -63,7 +63,7 @@ void Drawing::untraceLine() {
 
 void Drawing::drawLineTo( int x, int y ) {
    this->untraceLine();
-   this->traceLine.setPoint( 1, Point(x,y) );
+   this->traceLine.setPoint( 1, XX::Point(x,y) );
    this->window->drawLine( this->palette()->color[this->color],
          this->traceLine.point(0).x(), this->traceLine.point(0).y(), 
          this->traceLine.point(1).x(), this->traceLine.point(1).y() );

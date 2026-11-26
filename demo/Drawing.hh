@@ -12,7 +12,6 @@
 #include <XX/Window.hh>
 
 #include "Palette.h"
-#include "Point.hh"
 #include "Line.hh"
 
 class Drawing {
