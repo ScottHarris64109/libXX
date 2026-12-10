@@ -26,6 +26,7 @@
 #include <climits>
 
 #include <X11/Xlib.h>
+#include <X11/XKBlib.h>
 
 #include "Display.hh"
 #include "Screen.hh"
@@ -111,6 +112,8 @@ XX::Display::Display( std::string displayName ) : name_( displayName ) {
    for (int s = 0; s < this->screenCount(); s++) {
       screen_[s] = new XX::Screen( this, s );
    }
+
+   this->scrollLockLed = XInternAtom( this->xdisplay, "Scroll Lock", False );
 }
 
 //== Accessors ================================================================
@@ -312,3 +315,40 @@ bool XX::Display::dispatch( XEvent& event ) {
    return dispatched;
 }
 
+/**
+ * Return <b>true</b> if the <b>Scroll Lock</b> LED is on.
+ */
+bool XX::Display::isScrollLocked( void ) {
+   Bool ledIsOn = False;
+
+   XkbGetNamedIndicator( this->xDisplay(), scrollLockLed, nullptr, &ledIsOn, 
+         nullptr, nullptr );
+   return ledIsOn == True;
+}
+
+/**
+ * Turn on the <b>Scroll Lock</b> LED.
+ */
+void XX::Display::lockScroll( void ) {
+   XKeyboardControl values;
+   values.led = 3;
+   values.led_mode = LedModeOn;
+
+   XChangeKeyboardControl( this->xDisplay(), KBLed | KBLedMode, &values );
+
+   // this->scrollLocked = true;
+   this->flush();
+}
+
+/**
+ * Turn off the <b>Scroll Lock</b> LED.
+ */
+void XX::Display::unlockScroll( void ) {
+   XKeyboardControl values;
+   values.led = 3;
+   values.led_mode = LedModeOff;
+
+   XChangeKeyboardControl( this->xDisplay(), KBLed | KBLedMode, &values );
+
+   this->flush();
+}

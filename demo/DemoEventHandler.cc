@@ -15,7 +15,8 @@
 #include "Drawing.hh"
 #include "DemoEventHandler.hh"
 
-std::string DemoEventHandler::modState( unsigned int eventState ) {
+std::string DemoEventHandler::modState( XX::Display *display, 
+         unsigned int eventState ) {
    std::string out="[";
    bool started = false;
 
@@ -60,6 +61,11 @@ std::string DemoEventHandler::modState( unsigned int eventState ) {
       out += "Mod5";
       started = true;
    }
+   if (display->isScrollLocked()) {
+      if (started) out += "+";
+      out += "ScrollLock";
+      started = true;
+   }
    if (eventState & Button1Mask) {
       if (started) out += "+";
       out += "#1";
@@ -85,6 +91,28 @@ std::string DemoEventHandler::modState( unsigned int eventState ) {
       out += "#5";
       started = true;
    }
+   /* These button masks are not defined.
+   if (eventState & Button6Mask) {
+      if (started) out += "+";
+      out += "#6";
+      started = true;
+   }
+   if (eventState & Button7Mask) {
+      if (started) out += "+";
+      out += "#7";
+      started = true;
+   }
+   if (eventState & Button8Mask) { // Trackball Left Down
+      if (started) out += "+";
+      out += "#8";
+      started = true;
+   }
+   if (eventState & Button9Mask) { // Trackball Left Up
+      if (started) out += "+";
+      out += "#9";
+      started = true;
+   }
+    */
 
    if (started) {
       out += "] ";
@@ -134,7 +162,8 @@ bool MainWindowButtonPress::operator()( XX::Window *window, XEvent& event ) {
       // Button 8 = Left down
       default:
          std::cout << "Window[" << window->getXID() << "]: ";
-         std::cout << "Pressed " << modState( event.xbutton.state ) << " ";
+         std::cout << "Pressed " << modState( window->display(), 
+               event.xbutton.state ) << " ";
          std::cout << "button " << event.xbutton.button << ".\n";
          break;
    }
@@ -154,7 +183,8 @@ bool MainWindowMouseMove::operator()( XX::Window *window, XEvent& event ) {
 
 bool MainWindowButtonRelease::operator()( XX::Window *window, XEvent& event ) {
    std::cout << "Window[" << window->getXID() << "]: ";
-   std::cout << "Released " << modState( event.xbutton.state ) << " ";
+   std::cout << "Released " << modState( window->display(), 
+         event.xbutton.state ) << " ";
    std::cout << "button " << event.xbutton.button << ".\n";
    return true;
 }
@@ -168,7 +198,7 @@ bool MainWindowKeyPress::operator()( XX::Window *window, XEvent& event ) {
 
    chars = XLookupString( &event.xkey, keyBuffer, BUFFER_SIZE, 
             &keySym, &composeStatus );
-   std::cout << "Pressed " << modState( event.xkey.state );
+   std::cout << "Pressed " << modState( window->display(), event.xkey.state );
    if ((chars > 0) && (keySym >= ' ') && (keySym <= '~')) {
       if (event.xkey.state & ControlMask) {
          char letter = (char) keySym;
@@ -288,6 +318,11 @@ bool MainWindowKeyPress::operator()( XX::Window *window, XEvent& event ) {
             break;
          case XK_Scroll_Lock:
             std::cout << "Scroll Lock";
+            if (window->display()->isScrollLocked()) {
+               window->display()->unlockScroll();
+            } else {
+               window->display()->lockScroll();
+            }
             break;
 
          case XK_F1:

@@ -32,6 +32,7 @@ private:
    ::Display *xdisplay;
    Screen **screen_;
    std::unordered_map<std::string, Font*> fontByName;
+   Atom scrollLockLed;
 
    void init( void );
 
@@ -91,6 +92,10 @@ public:
     */
    bool dispatch( XEvent& event );
    int countPendingEvents( bool flushQueue = true );
+
+   bool isScrollLocked( void );
+   void lockScroll( void );
+   void unlockScroll( void );
 
 }; // class
 }; // namespace

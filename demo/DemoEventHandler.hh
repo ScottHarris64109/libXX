@@ -7,6 +7,7 @@
 #include <string>
 #include <iostream>
 
+#include <XX/Display.hh>
 #include <XX/Window.hh>
 
 #include "Palette.h"
@@ -22,7 +23,7 @@ class DemoEventHandler: public XX::Window::EventHandler {
 private:
 
 protected:
-   std::string modState( unsigned int eventState );
+   std::string modState( XX::Display *display, unsigned int eventState );
 
 public:
    /*
@@ -57,6 +58,7 @@ public:
 };
 
 class MainWindowKeyPress: public DemoEventHandler {
+private:
 public:
    bool operator()( XX::Window *window, XEvent& event );
 };
