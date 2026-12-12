@@ -77,8 +77,6 @@ public:
    void fillText( XX::Color &color, XX::Font *font, int x, int y, 
          const std::string text );
 
-// https://tronche.com/gui/x/xlib/graphics/filling-areas/XFillPolygon.html
-
 }; // class
 }; // namespace
 #endif /* XX_DRAWABLE_HH_ */

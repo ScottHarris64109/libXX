@@ -94,8 +94,8 @@ public:
    int countPendingEvents( bool flushQueue = true );
 
    bool isScrollLocked( void );
-   void lockScroll( void );
-   void unlockScroll( void );
+   Display& lockScroll( void );
+   Display& unlockScroll( void );
 
 }; // class
 }; // namespace

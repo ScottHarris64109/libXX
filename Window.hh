@@ -133,7 +133,7 @@ public:
    /**
     *  Assign an event handler for an event type.
     */
-   void setAction( int eventType, EventHandler *action );
+   Window& setAction( int eventType, EventHandler *action );
 
    /**
     * Ignore events of this type.  If an EventHandler and resource bundle have 
@@ -141,7 +141,7 @@ public:
     * <p>
     * Some event types such as ClientMessage cannot be ignored.
     */
-   void ignore( int eventType );
+   Window& ignore( int eventType );
 
    /**
     * Execute the event handler on the event.  Return <code>true</code> 
@@ -151,12 +151,12 @@ public:
 
    //== Operations =============================================================
 
-   void open( bool immediately=false );
-   void close( bool immediately=false );
-   void moveTo( int x, int y );
+   Window& open( bool immediately=false );
+   Window& close( bool immediately=false );
+   Window& moveTo( int x, int y );
 
-   void useCursor( int x11cursor );
-   void useParentCursor();
+   Window& useCursor( int x11cursor );
+   Window& useParentCursor();
 
    //== Trace Operations =======================================================
 

@@ -167,7 +167,8 @@ void XX::Window::initialize( bool overrideRedirect, XX::PixMap *icon ) {
 
 //== EventHandlers =============================================================
 
-void XX::Window::setAction( int eventType, XX::Window::EventHandler *action )
+XX::Window& XX::Window::setAction( int eventType, 
+      XX::Window::EventHandler *action )
 {
    unsigned long mask = maskForEventType( eventType );
 
@@ -179,6 +180,7 @@ void XX::Window::setAction( int eventType, XX::Window::EventHandler *action )
    }
 
    this->reaction[ eventType ] = action;
+   return *this;
 }
 
 unsigned long XX::Window::maskForEventType( int eventType ) {
@@ -282,8 +284,9 @@ unsigned long XX::Window::maskForEventType( int eventType ) {
    return mask;
 }
 
-void XX::Window::ignore( int eventType ) {
+XX::Window& XX::Window::ignore( int eventType ) {
    this->reaction.erase( eventType );
+   return *this;
 }
 
 bool XX::Window::actOn( XEvent& event ) {
@@ -304,36 +307,41 @@ bool XX::Window::actOn( XEvent& event ) {
 
 //== Operations ================================================================
 
-void XX::Window::open( bool immediately ) {
+XX::Window& XX::Window::open( bool immediately ) {
    XMapWindow( this->screen()->display()->xDisplay(), getXID() );
    is_open = true;
    if (immediately) {
       this->screen()->display()->flush();
    }
+   return *this;
 }
 
-void XX::Window::close( bool immediately ) {
+XX::Window& XX::Window::close( bool immediately ) {
    XUnmapWindow( this->screen()->display()->xDisplay(), getXID() );
    is_open = false;
    if (immediately) {
       this->screen()->display()->flush();
    }
+   return *this;
 }
 
-void XX::Window::moveTo( int x, int y ) {
+XX::Window& XX::Window::moveTo( int x, int y ) {
    XMoveWindow( this->screen()->display()->xDisplay(), getXID(), x, y );
    this->originX = x;
    this->originY = y;
+   return *this;
 }
 
-void XX::Window::useCursor( int x11cursor ) {
+XX::Window& XX::Window::useCursor( int x11cursor ) {
    Cursor cursor = XCreateFontCursor( this->screen()->display()->xDisplay(), 
                          x11cursor );
    XDefineCursor( this->screen()->display()->xDisplay(), getXID(), cursor );
+   return *this;
 }
 
-void XX::Window::useParentCursor() {
+XX::Window& XX::Window::useParentCursor() {
    XUndefineCursor( this->screen()->display()->xDisplay(), getXID() );
+   return *this;
 }
 
 //== Trace Operations ==========================================================

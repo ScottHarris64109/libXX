@@ -329,21 +329,21 @@ bool XX::Display::isScrollLocked( void ) {
 /**
  * Turn on the <b>Scroll Lock</b> LED.
  */
-void XX::Display::lockScroll( void ) {
+XX::Display& XX::Display::lockScroll( void ) {
    XKeyboardControl values;
    values.led = 3;
    values.led_mode = LedModeOn;
 
    XChangeKeyboardControl( this->xDisplay(), KBLed | KBLedMode, &values );
 
-   // this->scrollLocked = true;
    this->flush();
+   return *this;
 }
 
 /**
  * Turn off the <b>Scroll Lock</b> LED.
  */
-void XX::Display::unlockScroll( void ) {
+XX::Display& XX::Display::unlockScroll( void ) {
    XKeyboardControl values;
    values.led = 3;
    values.led_mode = LedModeOff;
@@ -351,4 +351,5 @@ void XX::Display::unlockScroll( void ) {
    XChangeKeyboardControl( this->xDisplay(), KBLed | KBLedMode, &values );
 
    this->flush();
+   return *this;
 }

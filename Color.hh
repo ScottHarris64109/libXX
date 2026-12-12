@@ -12,6 +12,7 @@
 namespace XX {
 /**
  * @brief Color is a 24-bit color for the XX library.
+ * The only supported color space is RGB[0..255].
  */
 
 class Color {
@@ -58,13 +59,13 @@ public:
    inline unsigned int blue( void ) const { return blue_; }
 
    /// Set the red component in the RGB color model.
-   void setRed( unsigned int value );
+   Color& setRed( unsigned int value );
 
    /// Set the green component in the RGB color model.
-   void setGreen( unsigned int value );
+   Color& setGreen( unsigned int value );
 
    /// Set the blue component in the RGB color model.
-   void setBlue( unsigned int value );
+   Color& setBlue( unsigned int value );
 
    //== Operations =============================================================
 

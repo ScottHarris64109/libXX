@@ -37,16 +37,19 @@ XX::Color::Color( unsigned int red, unsigned int green, unsigned int blue ) :
 
 //== Accessors =================================================================
 
-void XX::Color::setRed( unsigned int value ) {
+XX::Color& XX::Color::setRed( unsigned int value ) {
    red_ = value % 256;
+   return *this;
 }
 
-void XX::Color::setGreen( unsigned int value ) {
+XX::Color& XX::Color::setGreen( unsigned int value ) {
    green_ = value % 256;
+   return *this;
 }
 
-void XX::Color::setBlue( unsigned int value ) {
+XX::Color& XX::Color::setBlue( unsigned int value ) {
    blue_ = value % 256;
+   return *this;
 }
 
 //== Operations ================================================================
