@@ -4,6 +4,8 @@
 #ifndef XX_DRAWABLE_HH_
 #define XX_DRAWABLE_HH_
 
+#include <vector>
+
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 
@@ -11,6 +13,7 @@ namespace XX {
    class Display;
    class Color;
    class Font;
+   class Point;
 
 /**
  * @brief Drawable is a semi-abstract parent class for the XX::Window and 
@@ -50,31 +53,77 @@ public:
    //== Operations =============================================================
 
    /// Draw a point.
-   void drawPoint( XX::Color &color, int x, int y );
+   void drawPoint( const XX::Color& color, const XX::Point& point );
+
+   /// Draw unconnected points.
+   void drawPoints( const XX::Color& color, 
+         const std::vector<XX::Point>& points );
 
    /// Draw a line.
-   void drawLine( XX::Color &color, int x1, int y1, int x2, int y2 );
+   void drawLine( const XX::Color &color, int x1, int y1, int x2, int y2 );
+
+   void drawLine( const XX::Color &color, 
+         const XX::Point& p0, const XX::Point& p1 );
+
+   /// Draw connected lines.
+   void drawLines( const XX::Color& color, 
+         const std::vector<XX::Point>& points );
 
    /// Draw a rectangle.
-   void drawRectangle( XX::Color &color, int x, int y, int width, int height );
+   void drawRectangle( const XX::Color &color, 
+         int x, int y, int width, int height );
 
    /// Draw and fill in a rectangle.
-   void fillRectangle( XX::Color &color, int x, int y, int width, int height );
+   void fillRectangle( const XX::Color &color, 
+         int x, int y, int width, int height );
 
-   /// Draw an arc.
-   void drawArc( XX::Color &color, int x, int y, int width, int height, 
+   /**
+    * Draw an arc.  The start and sweep angles are specified in degrees 
+    * counter-clockwise from the X axis.
+    * <p>
+    * For an arc specified as [ x, y, major, minor, start, sweep ], the angles 
+    * must be specified in the effectively skewed coordinate system of the 
+    * ellipse.  (For a circle, the angles and coordinate systems are identical).
+    * The relationship between these angles and angles expressed in the normal 
+    * coordinate system of the screen (as measured with a protractor) is as 
+    * follows:
+    * <pre>
+    * skewed_angle = atan ( tan ( normal_angle ) * major / minor ) + adjust
+    * </pre>
+    * Where the skewed_angle and normal_angle are expressed in radians in the 
+    * range [ 0, 2*pi ] and where atan returns a value in the range 
+    * [ -pi / 2 , pi / 2 ] the adjust is:
+    * <ul>
+    *   <li><b>0</b>   	for normal_angle in the range [ 0, pi/2 ]
+    *   <li><b>pi</b> 	for normal_angle in the range [ pi/2 , 3*pi/2 ]
+    *   <li><b>2*pi</b>	for normal_angle in the range [ 3*pi/2 , 2*pi ] 
+    * </ul>
+    */
+   void drawArc( const XX::Color &color, int x, int y, int major, int minor, 
          double start, double sweep );
 
-   /// Draw and fill in an arc.
-   void fillArc( XX::Color &color, int x, int y, int width, int height, 
+   /** 
+    * Draw and fill in an arc sector (pie slice).  The sector is the area 
+    * enclosed by the arc itself and the radii through its endpoints.
+    */
+   void fillArcSector( const XX::Color &color, int x, int y, 
+         int major, int minor, 
+         double start, double sweep );
+
+   /** 
+    * Draw and fill in an arc segment.  The segment is the area enclosed by
+    * the arc itself and the chord defined by its endpoints.
+    */
+   void fillArcSegment( const XX::Color &color, int x, int y, 
+         int major, int minor, 
          double start, double sweep );
 
    /// Draw text with no background.
-   void drawText( XX::Color &color, XX::Font *font, int x, int y, 
+   void drawText( const XX::Color &color, XX::Font *font, int x, int y, 
          const std::string text );
 
    /// Draw text and fill in its background.
-   void fillText( XX::Color &color, XX::Font *font, int x, int y, 
+   void fillText( const XX::Color &color, XX::Font *font, int x, int y, 
          const std::string text );
 
 }; // class

@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <string>
 #include <map>
+#include <vector>
 
 #include <X11/cursorfont.h>
 #include <X11/keysym.h>
@@ -43,6 +44,8 @@
 // Used by error handlers to break the main loop.
 bool aborted = false;
 
+XX::PixMap drawIcon( XX::Screen *screen, const Palette& palette,
+      const int width, const int height );
 std::multimap<std::string,std::string> parse_args( int argc, char *argv[] );
 std::string getArg( const std::multimap<std::string,std::string> &arg, 
       std::string key, int index=0, std::string defaultValue = "" );
@@ -119,17 +122,12 @@ int main( int argc, char *argv[] ) {
    mainWindowButtonPress.setDrawing( &drawing );
    mainWindowMouseMove.setDrawing( &drawing );
 
-   XX::PixMap *icon = new XX::PixMap( display.screen(), 24, 24 );
-   icon->fillRectangle( palette.background, 0,0, 24,24 );
-   icon->drawLine( palette.color[0], 0, 0, 16, 12 );
-   icon->drawLine( palette.color[0], 16, 12, 0, 24 );
-   icon->drawLine( palette.color[1], 24, 0, 8, 12 );
-   icon->drawLine( palette.color[1], 8, 12, 24, 24 );
+   XX::PixMap icon = drawIcon( display.screen(), palette, 24, 24 );
 
    XX::Window *mainWindow = new XX::Window( display.screen(), 
          500, 100, 500, 500, 
          palette.background, 0, palette.background, false, 
-         icon, "libXX demo"  );
+         &icon, "libXX demo"  );
    mainWindow->setAction( ButtonPress, &mainWindowButtonPress );
    mainWindow->setAction( ButtonRelease, &mainWindowButtonRelease );
    mainWindow->setAction( MotionNotify, &mainWindowMouseMove );
@@ -162,8 +160,57 @@ int main( int argc, char *argv[] ) {
 
    mainWindow->close( true );
 
-   delete icon;
    exit( EXIT_SUCCESS );
+}
+
+//------------------------------------------------------------------------------
+
+XX::PixMap drawIcon( XX::Screen *screen, const Palette& palette, 
+      const int width, const int height ) {
+   XX::PixMap icon( screen, width, height );
+   int left = 0, right = width;
+   int softLeft = width/3;
+   int softRight = 2*softLeft;
+   int top = 0, bottom = height;
+   int middle = height/2;
+   std::vector<XX::Point> leftSide(3);
+   std::vector<XX::Point> rightSide(3);
+
+   XX::Point topLeft( left, top );
+   XX::Point leftOfCenter( softLeft, middle );
+   XX::Point bottomLeft( left, bottom );
+   XX::Point topRight( right, top );
+   XX::Point rightOfCenter( softRight, middle );
+   XX::Point bottomRight( right, bottom );
+
+   icon.fillRectangle( palette.background, 0,0, width,height );
+
+   /*  All of these work.
+   icon.drawLine( palette.color[0], 0, 0, 16, 12 );
+   icon.drawLine( palette.color[0], 16, 12, 0, 24 );
+   icon.drawLine( palette.color[1], 24, 0, 8, 12 );
+   icon.drawLine( palette.color[1], 8, 12, 24, 24 );
+
+   icon.drawLine( palette.color[0], topLeft, rightOfCenter );
+   icon.drawLine( palette.color[0], rightOfCenter, bottomLeft );
+   icon.drawLine( palette.color[1], topRight, leftOfCenter );
+   icon.drawLine( palette.color[1], leftOfCenter, bottomRight );
+    */
+
+   leftSide.clear();
+   leftSide.push_back( topLeft );
+   leftSide.push_back( rightOfCenter );
+   leftSide.push_back( bottomLeft );
+
+   rightSide.clear();
+   rightSide.push_back( topRight );
+   rightSide.push_back( leftOfCenter );
+   rightSide.push_back( bottomRight );
+
+   icon.drawLines( palette.color[0], leftSide );
+   icon.drawLines( palette.color[1], rightSide );
+
+   return icon;
 }
 
 //------------------------------------------------------------------------------

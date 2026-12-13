@@ -45,7 +45,7 @@ public:
    //== Accessors ==============================================================
 
    /// Get the X11 Color pixel value.
-   inline unsigned long getPixel( void ) {
+   inline unsigned long getPixel( void ) const {
       return (red_ << 16) | (green_ << 8) | blue_;
    }
 

@@ -23,11 +23,13 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <exception>
+#include <vector>
 
 #include "Display.hh"
 #include "Drawable.hh"
 #include "Color.hh"
 #include "Font.hh"
+#include "Point.hh"
 
 //== Constructors =============================================================
 
@@ -61,26 +63,34 @@ void XX::Drawable::makeContext() {
    }
 }
 
-void XX::Drawable::drawPoint( XX::Color &color, int x, int y ) {
+void XX::Drawable::drawPoint( const XX::Color& color, const XX::Point& point ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XDrawPoint( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y );
+         point.x(), point.y() );
+}
+
+void XX::Drawable::drawPoints( const XX::Color& color, 
+      const std::vector<XX::Point>& xxpoint ) {
+
+   XPoint *xpoint = nullptr;
+   if (!(xpoint = (XPoint *)calloc( xxpoint.size(), sizeof(XPoint) ))) {
+      throw new std::bad_alloc;
+   }
+
+   for (int i = 0; i < xxpoint.size(); i++) {
+      xpoint[i].x = xxpoint[i].x();
+      xpoint[i].y = xxpoint[i].y();
+   }
+
+   XSetForeground( this->display()->xDisplay(), this->context, 
+         color.getPixel() );
+   XDrawPoints( this->display()->xDisplay(), this->getXID(), this->context, 
+         xpoint, xxpoint.size(), CoordModeOrigin );
+   free( xpoint );
 }
 
 /*
-typedef struct {
-	short x, y;
-} XPoint;
-
-XDrawPoints(display, d, gc, points, npoints, mode)
-      Display *display;
-      Drawable d;
-      GC gc;
-      XPoint *points;
-      int npoints;
-      int mode; // = CoordModeOrigin or CoordModePrevious
-
 XFillPolygon(display, d, gc, points, npoints, shape, mode)
       Display *display;
       Drawable d;
@@ -91,11 +101,40 @@ XFillPolygon(display, d, gc, points, npoints, shape, mode)
       int mode; // = CoordModeOrigin or CoordModePrevious
  */
 
-void XX::Drawable::drawLine( XX::Color &color, int x1, int y1, int x2, int y2 ) {
+void XX::Drawable::drawLine( const XX::Color &color, 
+      int x1, int y1, int x2, int y2 ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XDrawLine( this->display()->xDisplay(), this->getXID(), this->context, 
          x1, y1, x2, y2 );
+}
+
+void XX::Drawable::drawLine( const XX::Color &color, 
+      const XX::Point& p0, const XX::Point& p1 ) {
+   XSetForeground( this->display()->xDisplay(), this->context, 
+         color.getPixel() );
+   XDrawLine( this->display()->xDisplay(), this->getXID(), this->context, 
+         p0.x(), p0.y(), p1.x(), p1.y() );
+}
+
+void XX::Drawable::drawLines( const XX::Color& color, 
+      const std::vector<XX::Point>& xxpoint ) {
+
+   XPoint *xpoint = nullptr;
+   if (!(xpoint = (XPoint *)calloc( xxpoint.size(), sizeof(XPoint) ))) {
+      throw new std::bad_alloc;
+   }
+
+   for (int i = 0; i < xxpoint.size(); i++) {
+      xpoint[i].x = xxpoint[i].x();
+      xpoint[i].y = xxpoint[i].y();
+   }
+
+   XSetForeground( this->display()->xDisplay(), this->context, 
+         color.getPixel() );
+   XDrawLines( this->display()->xDisplay(), this->getXID(), this->context, 
+         xpoint, xxpoint.size(), CoordModeOrigin );
+   free( xpoint );
 }
 
 /*
@@ -119,7 +158,7 @@ XDrawSegments(display, d, gc, segments, nsegments) // Disconnected
       int nsegments;
  */
 
-void XX::Drawable::drawRectangle( XX::Color &color, int x, int y, 
+void XX::Drawable::drawRectangle( const XX::Color &color, int x, int y, 
       int width, int height ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
@@ -127,7 +166,7 @@ void XX::Drawable::drawRectangle( XX::Color &color, int x, int y,
          x, y, width, height );
 }
 
-void XX::Drawable::fillRectangle( XX::Color &color, int x, int y, 
+void XX::Drawable::fillRectangle( const XX::Color &color, int x, int y, 
       int width, int height ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
@@ -156,7 +195,7 @@ XFillRectangles(display, d, gc, rectangles, nrectangles)
       int nrectangles;
  */
 
-void XX::Drawable::drawArc( XX::Color &color, int x, int y, 
+void XX::Drawable::drawArc( const XX::Color &color, int x, int y, 
       int width, int height, double start, double sweep ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
@@ -164,10 +203,30 @@ void XX::Drawable::drawArc( XX::Color &color, int x, int y,
          x, y, width, height, x11angle( start ), x11angle( sweep ) );
 }
 
-void XX::Drawable::fillArc( XX::Color &color, int x, 
+void XX::Drawable::fillArcSector( const XX::Color &color, int x, 
       int y, int width, int height, double start, double sweep ) {
-   XSetForeground( this->display()->xDisplay(), this->context, 
-         color.getPixel() );
+
+   XGCValues gcValues;
+   gcValues.arc_mode = ArcPieSlice;
+   gcValues.foreground = color.getPixel();
+
+   XChangeGC( this->display()->xDisplay(), this->context, 
+         GCForeground | GCArcMode, &gcValues );
+
+   XFillArc( this->display()->xDisplay(), this->getXID(), this->context, 
+         x, y, width, height, x11angle( start ), x11angle( sweep ) );
+}
+
+void XX::Drawable::fillArcSegment( const XX::Color &color, int x, 
+      int y, int width, int height, double start, double sweep ) {
+
+   XGCValues gcValues;
+   gcValues.arc_mode = ArcChord;
+   gcValues.foreground = color.getPixel();
+
+   XChangeGC( this->display()->xDisplay(), this->context, 
+         GCForeground | GCArcMode, &gcValues );
+
    XFillArc( this->display()->xDisplay(), this->getXID(), this->context, 
          x, y, width, height, x11angle( start ), x11angle( sweep ) );
 }
@@ -176,18 +235,9 @@ void XX::Drawable::fillArc( XX::Color &color, int x,
 typedef struct {
 	short x, y;
 	unsigned short width, height;
-	short start, sweep;             /+ Degrees * 64 +/
+	short angle1; // start degrees * 64;
+   short angle2; // sweep degrees * 64;
 } XArc;
-
- For an arc specified as [ x, y, width, height, angle1, angle2 ], the angles must be specified in the effectively skewed coordinate system of the ellipse (for a circle, the angles and coordinate systems are identical). The relationship between these angles and angles expressed in the normal coordinate system of the screen (as measured with a protractor) is as follows:
-
-skewed-angle = atan ( tan ( normal-angle ) * width / height ) + adjust
-
-The skewed-angle and normal-angle are expressed in radians (rather than in degrees scaled by 64) in the range [ 0, 2 pi ] and where atan returns a value in the range [ -pi / 2 , pi / 2 ] and adjust is:
-
-0   	for normal-angle in the range [ 0, pi / 2 ]
-pi 	for normal-angle in the range [ pi / 2 , 3 pi / 2 ]
-2 pi 	for normal-angle in the range [ 3 pi / 2 , 2 pi ] 
 
 XDrawArcs(display, d, gc, arcs, narcs)
       Display *display;
@@ -204,8 +254,8 @@ XFillArcs(display, d, gc, arcs, narcs)
       int narcs;
 */
 
-void XX::Drawable::drawText( XX::Color &color, XX::Font *font, int x, int y, 
-      const std::string text ) {
+void XX::Drawable::drawText( const XX::Color &color, XX::Font *font, 
+      int x, int y, const std::string text ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XSetFont( this->display()->xDisplay(), this->context, font->getXFont() );
@@ -218,8 +268,8 @@ void XX::Drawable::drawText( XX::Color &color, XX::Font *font, int x, int y,
     */
 }
 
-void XX::Drawable::fillText( XX::Color &color, XX::Font *font, int x, int y, 
-      const std::string text ) {
+void XX::Drawable::fillText( const XX::Color &color, XX::Font *font, 
+      int x, int y, const std::string text ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XSetFont( this->display()->xDisplay(), this->context, font->getXFont() );

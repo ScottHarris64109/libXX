@@ -493,7 +493,8 @@ bool MainWindowDraw::operator()( XX::Window *window, XEvent& event ) {
    window->drawLine( palette->color[0], 10, 10, 50, 50 );
    window->drawRectangle( palette->color[0], 10, 60, 40, 40 );
    window->drawArc( palette->color[0], 60, 10, 100, 100, 0.0, 360.0 );
-   window->fillArc( palette->color[1], 60, 20, 90, 90, 0.0, 90.0 );
+   window->fillArcSegment( palette->color[1], 60, 20, 90, 90, 0.0, 90.0 );
+   window->fillArcSector( palette->color[1], 180, 20, 90, 90, 0.0, 90.0 );
    window->drawText( palette->color[0], palette->font, 10, 400, 
          "Hello, World!" );
 

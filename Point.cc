@@ -127,7 +127,7 @@ XX::Point& XX::Point::operator=( XX::Point&& that ) {
  *   </ul>
  */
 
-int XX::Point::cmp( const XX::Point &that ) const {
+int XX::Point::cmp( const XX::Point& that ) const {
    int difference = 0;
 
    difference = this->x() - that.x();
