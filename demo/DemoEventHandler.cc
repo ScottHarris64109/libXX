@@ -490,13 +490,33 @@ bool MainWindowDraw::operator()( XX::Window *window, XEvent& event ) {
          break;
 
    }
-   window->drawLine( palette->color[0], 10, 10, 50, 50 );
-   window->drawRectangle( palette->color[0], 10, 60, 40, 40 );
-   window->drawArc( palette->color[0], 60, 10, 100, 100, 0.0, 360.0 );
-   window->fillArcSegment( palette->color[1], 60, 20, 90, 90, 0.0, 90.0 );
-   window->fillArcSector( palette->color[1], 180, 20, 90, 90, 0.0, 90.0 );
-   window->drawText( palette->color[0], palette->font, 10, 400, 
+
+   XX::Point line0{ 10, 10};
+   XX::Point line1{ 50, 50};
+   XX::Point rectangleOrigin{ 10, 60};
+   XX::Point arcOrigin{ 160, 110};
+   XX::Point textOrigin{ 10, 400};
+
+   window->drawLine( palette->color[0], line0, line1 );
+   window->drawRectangle( palette->color[0], rectangleOrigin, 40, 40 );
+   window->drawArc( palette->color[0], arcOrigin, 100, 100, 0.0, 360.0 );
+   window->fillArcSegment( palette->color[1], arcOrigin, 100, 100, 0.0, 90.0 );
+   window->fillArcSector( palette->color[1], arcOrigin, 100, 100, 90.0, 180.0 );
+   window->drawText( palette->color[0], palette->font, textOrigin,
          "Hello, World!" );
+
+   XX::Point p0{ 200,  10};
+   XX::Point p1{ 250,  50};
+   XX::Point p2{ 300,  50};
+   XX::Point p3{ 200, 100};
+   std::vector<XX::Point> polygon;
+
+   polygon.clear();
+   polygon.push_back( p0 );
+   polygon.push_back( p1 );
+   polygon.push_back( p2 );
+   polygon.push_back( p3 );
+   window->fillPolygon( palette->color[0], polygon );
 
    window->display()->flush();
    return true;
@@ -509,10 +529,13 @@ void PopupDraw::setPalette( Palette *palette ) {
 }
 
 bool PopupDraw::operator()( XX::Window *window, XEvent& event ) {
+   XX::Point origin{
+      palette->font->width(), 
+      palette->font->height()+palette->font->ascent(),
+   };
+
    window->drawText( palette->color[0], palette->font, 
-         palette->font->width(), 
-         palette->font->height()+palette->font->ascent(),
-         this->message() );
+         origin, this->message() );
    window->display()->flush();
    return true;
 }

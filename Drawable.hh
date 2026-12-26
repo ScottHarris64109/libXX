@@ -41,6 +41,9 @@ protected:
       return (int)((degrees * 64.0) + 0.5);
    }
 
+   XX::Point arcUpperLeft( const XX::Point& origin, int major, int minor ) 
+      const;
+
 public:
    //== Accessors ==============================================================
 
@@ -60,22 +63,42 @@ public:
          const std::vector<XX::Point>& points );
 
    /// Draw a line.
-   void drawLine( const XX::Color &color, int x1, int y1, int x2, int y2 );
-
-   void drawLine( const XX::Color &color, 
+   void drawLine( const XX::Color& color, 
          const XX::Point& p0, const XX::Point& p1 );
 
    /// Draw connected lines.
-   void drawLines( const XX::Color& color, 
+   void drawLine( const XX::Color& color, 
          const std::vector<XX::Point>& points );
 
+   /// Draw disjointed lines between pairs of points.
+   void drawLines( const XX::Color& color, 
+         const std::vector<XX::Point*>& lines );
+
    /// Draw a rectangle.
-   void drawRectangle( const XX::Color &color, 
-         int x, int y, int width, int height );
+   void drawRectangle( const XX::Color& color, 
+         const XX::Point& upperLeft, int width, int height );
 
    /// Draw and fill in a rectangle.
-   void fillRectangle( const XX::Color &color, 
-         int x, int y, int width, int height );
+   void fillRectangle( const XX::Color& color, 
+         const XX::Point& upperLeft, int width, int height );
+
+   /**
+    * Draw and fill in a polygon.  If the first and last points are not the 
+    * same, a final side will be added to connect them.
+    *<p>
+    * The <code>shape</code> parameter can be used to improve performance.  Its
+    * possible values are:
+    * <ul>
+    *    <li><b><code>Complex</code></b> -- The perimeter could cross itself.
+    *    <li><b><code>Convex</code></b> -- A line drawn between any two 
+    *           internal points will not cross the perimeter.
+    *    <li><b><code>Nonconvex</code></b> -- The perimeter does not intersect 
+    *           itself but the enclosed area is not guaranteed to be 
+    *           <code>Convex</code>.
+    * </ul>
+    */
+   void fillPolygon( const XX::Color& color, 
+         const std::vector<XX::Point>& points, int shape=Complex );
 
    /**
     * Draw an arc.  The start and sweep angles are specified in degrees 
@@ -99,14 +122,15 @@ public:
     *   <li><b>2*pi</b>	for normal_angle in the range [ 3*pi/2 , 2*pi ] 
     * </ul>
     */
-   void drawArc( const XX::Color &color, int x, int y, int major, int minor, 
+   void drawArc( const XX::Color& color, const XX::Point& origin, 
+         int major, int minor, 
          double start, double sweep );
 
    /** 
     * Draw and fill in an arc sector (pie slice).  The sector is the area 
     * enclosed by the arc itself and the radii through its endpoints.
     */
-   void fillArcSector( const XX::Color &color, int x, int y, 
+   void fillArcSector( const XX::Color& color, const XX::Point& origin,
          int major, int minor, 
          double start, double sweep );
 
@@ -114,16 +138,18 @@ public:
     * Draw and fill in an arc segment.  The segment is the area enclosed by
     * the arc itself and the chord defined by its endpoints.
     */
-   void fillArcSegment( const XX::Color &color, int x, int y, 
+   void fillArcSegment( const XX::Color& color, const XX::Point& origin,
          int major, int minor, 
          double start, double sweep );
 
    /// Draw text with no background.
-   void drawText( const XX::Color &color, XX::Font *font, int x, int y, 
+   void drawText( const XX::Color& color, XX::Font *font, 
+         const XX::Point& origin,
          const std::string text );
 
    /// Draw text and fill in its background.
-   void fillText( const XX::Color &color, XX::Font *font, int x, int y, 
+   void fillText( const XX::Color& color, XX::Font *font,
+         const XX::Point& origin,
          const std::string text );
 
 }; // class

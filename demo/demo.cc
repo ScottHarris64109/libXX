@@ -183,14 +183,9 @@ XX::PixMap drawIcon( XX::Screen *screen, const Palette& palette,
    XX::Point rightOfCenter( softRight, middle );
    XX::Point bottomRight( right, bottom );
 
-   icon.fillRectangle( palette.background, 0,0, width,height );
+   icon.fillRectangle( palette.background, topLeft, width, height );
 
-   /*  All of these work.
-   icon.drawLine( palette.color[0], 0, 0, 16, 12 );
-   icon.drawLine( palette.color[0], 16, 12, 0, 24 );
-   icon.drawLine( palette.color[1], 24, 0, 8, 12 );
-   icon.drawLine( palette.color[1], 8, 12, 24, 24 );
-
+   /*  This also works:
    icon.drawLine( palette.color[0], topLeft, rightOfCenter );
    icon.drawLine( palette.color[0], rightOfCenter, bottomLeft );
    icon.drawLine( palette.color[1], topRight, leftOfCenter );
@@ -207,8 +202,8 @@ XX::PixMap drawIcon( XX::Screen *screen, const Palette& palette,
    rightSide.push_back( leftOfCenter );
    rightSide.push_back( bottomRight );
 
-   icon.drawLines( palette.color[0], leftSide );
-   icon.drawLines( palette.color[1], rightSide );
+   icon.drawLine( palette.color[0], leftSide );
+   icon.drawLine( palette.color[1], rightSide );
 
    return icon;
 }

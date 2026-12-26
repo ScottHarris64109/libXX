@@ -48,8 +48,6 @@ XX::Drawable::~Drawable( ) {
 XX::Drawable::Drawable( XX::Display *d ) : display_( d ) {
 }
 
-//== Operations ===============================================================
-
 // Call this at the end of the subclass constructor.
 void XX::Drawable::makeContext() {
    XGCValues settings;
@@ -63,6 +61,8 @@ void XX::Drawable::makeContext() {
    }
 }
 
+//== Operations ===============================================================
+
 void XX::Drawable::drawPoint( const XX::Color& color, const XX::Point& point ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
@@ -75,6 +75,7 @@ void XX::Drawable::drawPoints( const XX::Color& color,
 
    XPoint *xpoint = nullptr;
    if (!(xpoint = (XPoint *)calloc( xxpoint.size(), sizeof(XPoint) ))) {
+      std::cerr << "Could not allocate " << xxpoint.size() << " XPoints.\n";
       throw new std::bad_alloc;
    }
 
@@ -90,26 +91,7 @@ void XX::Drawable::drawPoints( const XX::Color& color,
    free( xpoint );
 }
 
-/*
-XFillPolygon(display, d, gc, points, npoints, shape, mode)
-      Display *display;
-      Drawable d;
-      GC gc;
-      XPoint *points;
-      int npoints;
-      int shape; // = Complex (self-intersecting), Convex, or Nonconvex
-      int mode; // = CoordModeOrigin or CoordModePrevious
- */
-
-void XX::Drawable::drawLine( const XX::Color &color, 
-      int x1, int y1, int x2, int y2 ) {
-   XSetForeground( this->display()->xDisplay(), this->context, 
-         color.getPixel() );
-   XDrawLine( this->display()->xDisplay(), this->getXID(), this->context, 
-         x1, y1, x2, y2 );
-}
-
-void XX::Drawable::drawLine( const XX::Color &color, 
+void XX::Drawable::drawLine( const XX::Color& color, 
       const XX::Point& p0, const XX::Point& p1 ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
@@ -117,11 +99,15 @@ void XX::Drawable::drawLine( const XX::Color &color,
          p0.x(), p0.y(), p1.x(), p1.y() );
 }
 
-void XX::Drawable::drawLines( const XX::Color& color, 
+/**
+ * Draw connected lines between the points.
+ */
+void XX::Drawable::drawLine( const XX::Color& color, 
       const std::vector<XX::Point>& xxpoint ) {
 
    XPoint *xpoint = nullptr;
    if (!(xpoint = (XPoint *)calloc( xxpoint.size(), sizeof(XPoint) ))) {
+      std::cerr << "Could not allocate " << xxpoint.size() << " XPoints.\n";
       throw new std::bad_alloc;
    }
 
@@ -137,41 +123,46 @@ void XX::Drawable::drawLines( const XX::Color& color,
    free( xpoint );
 }
 
-/*
-typedef struct {
-	short x1, y1, x2, y2;
-} XSegment;
-
-XDrawLines(display, d, gc, points, npoints, mode)
-      Display *display;
-      Drawable d;
-      GC gc;
-      XPoint *points;
-      int npoints;
-      int mode; 
-
-XDrawSegments(display, d, gc, segments, nsegments) // Disconnected
-      Display *display;
-      Drawable d;
-      GC gc;
-      XSegment *segments;
-      int nsegments;
+/**
+ * Draw disjointed lines between pairs of points.
  */
+void XX::Drawable::drawLines( const XX::Color& color, 
+      const std::vector<XX::Point*>& lines ) {
 
-void XX::Drawable::drawRectangle( const XX::Color &color, int x, int y, 
-      int width, int height ) {
+   XSegment *segment = nullptr;
+   if (!(segment = (XSegment *)calloc( lines.size(), sizeof(XSegment) ))) {
+      std::cerr << "Could not allocate " << lines.size() << " XSegments.\n";
+      throw new std::bad_alloc;
+   }
+
+   for (int s = 0; s < lines.size(); s++) {
+      segment[s].x1 = lines[s][0].x();
+      segment[s].y1 = lines[s][0].y();
+      segment[s].x2 = lines[s][1].x();
+      segment[s].y2 = lines[s][1].y();
+   }
+
+   XSetForeground( this->display()->xDisplay(), this->context, 
+         color.getPixel() );
+   XDrawSegments( this->display()->xDisplay(), this->getXID(), this->context, 
+         segment, lines.size() );
+   free( segment );
+}
+
+void XX::Drawable::drawRectangle( const XX::Color& color, 
+      const XX::Point& upperLeft, int width, int height ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XDrawRectangle( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y, width, height );
+         upperLeft.x(), upperLeft.y(), width, height );
 }
 
-void XX::Drawable::fillRectangle( const XX::Color &color, int x, int y, 
-      int width, int height ) {
+void XX::Drawable::fillRectangle( const XX::Color& color, 
+      const XX::Point& upperLeft, int width, int height ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XFillRectangle( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y, width, height );
+         upperLeft.x(), upperLeft.y(), width, height );
 }
 
 /*
@@ -195,17 +186,49 @@ XFillRectangles(display, d, gc, rectangles, nrectangles)
       int nrectangles;
  */
 
-void XX::Drawable::drawArc( const XX::Color &color, int x, int y, 
-      int width, int height, double start, double sweep ) {
+void XX::Drawable::fillPolygon( const XX::Color& color, 
+         const std::vector<XX::Point>& xxpoint, int shape ) {
+
+   XPoint *xpoint = nullptr;
+   if (!(xpoint = (XPoint *)calloc( xxpoint.size(), sizeof(XPoint) ))) {
+      std::cerr << "Could not allocate " << xxpoint.size() << " XPoints.\n";
+      throw new std::bad_alloc;
+   }
+
+   for (int i = 0; i < xxpoint.size(); i++) {
+      xpoint[i].x = xxpoint[i].x();
+      xpoint[i].y = xxpoint[i].y();
+   }
+
+   XSetForeground( this->display()->xDisplay(), this->context, 
+         color.getPixel() );
+   XFillPolygon( this->display()->xDisplay(), this->getXID(), this->context, 
+         xpoint, xxpoint.size(), shape, CoordModeOrigin );
+   free( xpoint );
+}
+
+XX::Point XX::Drawable::arcUpperLeft( const XX::Point& origin, 
+      int major, int minor ) const {
+   XX::Point upperLeft;
+   upperLeft.setX( origin.x()-major ).setY( origin.y()-minor );
+   return upperLeft;
+}
+
+void XX::Drawable::drawArc( const XX::Color &color, const XX::Point& origin,
+      int major, int minor, double start, double sweep ) {
+   XX::Point upperLeft = arcUpperLeft( origin, major, minor );
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XDrawArc( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y, width, height, x11angle( start ), x11angle( sweep ) );
+         upperLeft.x(), upperLeft.y(), major, minor, 
+         x11angle( start ), x11angle( sweep ) );
 }
 
-void XX::Drawable::fillArcSector( const XX::Color &color, int x, 
-      int y, int width, int height, double start, double sweep ) {
+void XX::Drawable::fillArcSector( const XX::Color& color, 
+      const XX::Point& origin,
+      int major, int minor, double start, double sweep ) {
 
+   XX::Point upperLeft = arcUpperLeft( origin, major, minor );
    XGCValues gcValues;
    gcValues.arc_mode = ArcPieSlice;
    gcValues.foreground = color.getPixel();
@@ -214,12 +237,15 @@ void XX::Drawable::fillArcSector( const XX::Color &color, int x,
          GCForeground | GCArcMode, &gcValues );
 
    XFillArc( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y, width, height, x11angle( start ), x11angle( sweep ) );
+         upperLeft.x(), upperLeft.y(), major, minor, 
+         x11angle( start ), x11angle( sweep ) );
 }
 
-void XX::Drawable::fillArcSegment( const XX::Color &color, int x, 
-      int y, int width, int height, double start, double sweep ) {
+void XX::Drawable::fillArcSegment( const XX::Color& color, 
+      const XX::Point& origin,
+      int major, int minor, double start, double sweep ) {
 
+   XX::Point upperLeft = arcUpperLeft( origin, major, minor );
    XGCValues gcValues;
    gcValues.arc_mode = ArcChord;
    gcValues.foreground = color.getPixel();
@@ -228,7 +254,8 @@ void XX::Drawable::fillArcSegment( const XX::Color &color, int x,
          GCForeground | GCArcMode, &gcValues );
 
    XFillArc( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y, width, height, x11angle( start ), x11angle( sweep ) );
+         upperLeft.x(), upperLeft.y(), major, minor, 
+         x11angle( start ), x11angle( sweep ) );
 }
 
 /*
@@ -254,26 +281,28 @@ XFillArcs(display, d, gc, arcs, narcs)
       int narcs;
 */
 
-void XX::Drawable::drawText( const XX::Color &color, XX::Font *font, 
-      int x, int y, const std::string text ) {
+void XX::Drawable::drawText( const XX::Color& color, XX::Font *font, 
+      const XX::Point& origin,
+      const std::string text ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XSetFont( this->display()->xDisplay(), this->context, font->getXFont() );
    XDrawString( this->display()->xDisplay(), this->getXID(), this->context, 
-         x, y, text.c_str(), text.length() );
+         origin.x(), origin.y(), text.c_str(), text.length() );
    /*
    Xutf8DrawString( this->display()->xDisplay(), this->getXID(), 
          font_set, this->context, 
-         x, y, text.c_str(), text.length() );
+         origin.x(), origin.y(), text.c_str(), text.length() );
     */
 }
 
-void XX::Drawable::fillText( const XX::Color &color, XX::Font *font, 
-      int x, int y, const std::string text ) {
+void XX::Drawable::fillText( const XX::Color& color, XX::Font *font, 
+      const XX::Point& origin,
+      const std::string text ) {
    XSetForeground( this->display()->xDisplay(), this->context, 
          color.getPixel() );
    XSetFont( this->display()->xDisplay(), this->context, font->getXFont() );
    XDrawImageString( this->display()->xDisplay(), this->getXID(), this->context,
-         x, y, text.c_str(), text.length() );
+         origin.x(), origin.y(), text.c_str(), text.length() );
 }
 

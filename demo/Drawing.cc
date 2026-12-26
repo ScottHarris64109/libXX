@@ -65,8 +65,7 @@ void Drawing::drawLineTo( int x, int y ) {
    this->untraceLine();
    this->traceLine.setPoint( 1, XX::Point(x,y) );
    this->window->drawLine( this->palette()->color[this->color],
-         this->traceLine.point(0).x(), this->traceLine.point(0).y(), 
-         this->traceLine.point(1).x(), this->traceLine.point(1).y() );
+         this->traceLine.point(0), this->traceLine.point(1) );
    this->traceLine.setPoint( 0, this->traceLine.point(1) );
 }
 
